@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9d9b6">
+<title>跟着诗词去赏秋</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:"Noto Serif SC","Songti SC",serif;color:#493b2c}
+body{background:radial-gradient(ellipse at 50% 20%,#f6edda,#e7d6b4 65%,#c9b58e);overflow:hidden}
+.app{height:100dvh;min-height:520px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top)) 16px 8px;z-index:5}
+.brand{font-size:clamp(18px,3vw,27px);font-weight:bold;letter-spacing:.16em}.brand small{display:block;font-size:9px;letter-spacing:.3em;color:#92734d;font-weight:normal;margin-top:3px}
+button{font:inherit;cursor:pointer}.ghost{border:1px solid #9b805c88;background:#f6ecd4aa;color:#66513a;border-radius:25px;padding:7px 11px;font-size:12px}
+.scene{position:relative;flex:1;min-height:0;margin:0 9px 7px;border:1px solid #a78b5e88;border-radius:20px;overflow:hidden;box-shadow:0 12px 35px #3927163d,inset 0 0 35px #fff8;background:linear-gradient(#d9d0a9,#a9b18b 52%,#d9bd86)}
+.scene:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse,transparent 35%,#5e4a2b28);box-shadow:inset 0 0 45px #55432633}
+.land{position:absolute;width:100%;height:100%;inset:0}
+.labels{position:absolute;inset:0;z-index:4}
+.place{position:absolute;transform:translate(-50%,-50%);writing-mode:vertical-rl;border:1px solid #9a774d99;border-radius:4px 4px 12px 12px;background:#f5e8cde8;color:#5d452b;padding:6px 4px;min-height:43px;font-size:clamp(10px,1.6vw,14px);letter-spacing:.1em;box-shadow:0 3px 9px #44351d38;transition:.25s}
+.place:before{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#a64c35}
+.place.active{background:#a54d37;color:#fff4d8;transform:translate(-50%,-50%) scale(1.12);box-shadow:0 0 0 3px #e8cf9a,0 6px 16px #4a2d1c55}
+.card{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(470px,67%);max-height:82%;overflow:auto;padding:clamp(15px,3vw,26px);text-align:center;background:linear-gradient(135deg,#fbf2dcf2,#ead9b9ed);border:1px solid #a98759;outline:1px solid #f8edcf99;outline-offset:-6px;box-shadow:0 15px 38px #47351e55,inset 0 0 28px #fff9;border-radius:3px;backdrop-filter:blur(5px);transition:opacity .2s,top .2s}
+.card:before,.card:after{content:"❧";position:absolute;color:#a9824c;font-size:20px}.card:before{top:6px;left:10px}.card:after{bottom:5px;right:10px;transform:rotate(180deg)}
+.card.fade{opacity:0;top:53%}.eyebrow{font-size:10px;letter-spacing:.25em;color:#96764d;margin-bottom:6px}
+h1{font-size:clamp(20px,3vw,27px);letter-spacing:.16em;margin:0 0 6px}.author{font-size:12px;color:#8a6b46;letter-spacing:.15em;margin-bottom:12px}
+.verse{font-size:clamp(14px,2vw,18px);line-height:1.95;letter-spacing:.06em;white-space:pre-line;margin:0 auto 12px}
+.note{border-top:1px solid #b79b70aa;padding-top:9px;font-size:12px;line-height:1.75;color:#765d40;text-align:left}
+.cloud{position:absolute;z-index:3;color:#fff4d4;opacity:.55;font-size:65px;animation:drift 30s linear infinite;pointer-events:none}.c1{top:9%;left:-10%}.c2{top:26%;right:-10%;animation-direction:reverse;animation-duration:37s}
+@keyframes drift{to{transform:translateX(115vw)}}
+.leaf{position:absolute;z-index:6;top:-30px;pointer-events:none;animation:fall linear forwards;color:#a94e31}
+@keyframes fall{to{transform:translate(var(--sway),110vh) rotate(650deg);opacity:0}}
+.caption{position:absolute;bottom:12px;left:14px;color:#fff0cf;text-shadow:0 2px 5px #463b28;font-size:10px;letter-spacing:.15em;z-index:4}
+footer{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,16px);padding:7px 8px max(10px,env(safe-area-inset-bottom));z-index:5}
+.nav{background:linear-gradient(#f8eed8,#e5d1aa);border:1px solid #9d8056;color:#60482c;border-radius:24px;padding:10px 16px;min-width:78px;box-shadow:0 3px 8px #5c452633;font-size:13px}
+.primary{background:linear-gradient(#a85a40,#833e2d);color:#fff0d0;border-color:#7b392b}
+.progress{font-size:11px;min-width:50px;text-align:center;color:#705638}.bar{height:4px;width:clamp(45px,10vw,100px);background:#b49a70;border-radius:5px;margin-top:5px;overflow:hidden}.bar span{display:block;height:100%;background:#8f4935;width:0}
+.modal{position:absolute;inset:0;z-index:10;background:#34271988;display:none;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.box{background:#f4e8cd;border:1px solid #a18459;padding:24px;border-radius:8px;text-align:center;max-width:330px;box-shadow:0 12px 40px #21180f66}.box h2{font-size:20px;margin:0 0 8px}.box p{font-size:13px;line-height:1.8;color:#795f40}
+@media(max-width:600px){header{padding-left:12px;padding-right:12px}.scene{margin:0 5px 5px;border-radius:14px}.card{width:69%;max-height:76%;padding:16px 12px}.place{font-size:10px;padding:5px 3px;min-height:39px}footer{gap:5px;padding-left:4px;padding-right:4px}.nav{min-width:0;padding:10px 11px;font-size:12px}.progress{min-width:43px}}
+@media(orientation:landscape) and (max-height:520px){header{padding-top:4px;padding-bottom:3px}.brand{font-size:17px}.brand small{display:none}.card{max-height:78%;padding:9px 16px}.verse{line-height:1.55;margin-bottom:6px}.note{font-size:10px;padding-top:5px}footer{padding-top:3px;padding-bottom:4px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">跟着诗词去赏秋<small>FOLLOW THE POEMS · INTO AUTUMN</small></div><div><button class="ghost" id="leafBtn">静心赏秋</button> <button class="ghost" id="help">玩法</button></div></header>
+<main class="scene" id="scene">
+<svg class="land" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-label="秋日山水地图">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d8d4b5"/><stop offset=".55" stop-color="#e8d6ad"/><stop offset="1" stop-color="#c5b98e"/></linearGradient><linearGradient id="hill" x2="0" y2="1"><stop stop-color="#82917a"/><stop offset="1" stop-color="#596e5d"/></linearGradient><linearGradient id="water" x2="0" y2="1"><stop stop-color="#8da9a0"/><stop offset="1" stop-color="#c2c8a5"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="13"/></filter></defs>
+<rect width="1200" height="800" fill="url(#sky)"/><circle cx="920" cy="140" r="75" fill="#f4e5b9" opacity=".65"/>
+<path d="M0 310L120 180 220 280 355 115 490 290 625 145 760 290 900 155 1040 285 1150 190 1200 260V520H0Z" fill="#a4ac8b" opacity=".8"/>
+<path d="M0 400L130 260 260 390 420 220 570 410 730 245 870 410 1030 255 1200 405V610H0Z" fill="url(#hill)"/>
+<path d="M0 450Q170 380 310 480T620 460T930 470T1200 420V800H0Z" fill="#8e9a70"/>
+<path d="M-30 580Q180 490 320 570T620 575Q770 560 870 480T1230 510" fill="none" stroke="#6e897d" stroke-width="95" opacity=".7"/>
+<path d="M-30 580Q180 490 320 570T620 575Q770 560 870 480T1230 510" fill="none" stroke="url(#water)" stroke-width="72"/>
+<path d="M0 660Q200 590 360 680T700 650T1200 640V800H0Z" fill="#b4a879"/>
+<g opacity=".6" fill="#f1e5c6" filter="url(#blur)"><ellipse cx="220" cy="320" rx="170" ry="35"/><ellipse cx="890" cy="350" rx="220" ry="38"/></g>
+<g transform="translate(760 395)" fill="#806448" stroke="#684c35" stroke-width="3"><path d="M0 35L55 0 112 35Z" fill="#9b6041"/><rect x="13" y="35" width="84" height="55" fill="#d8c39a"/><path d="M-8 37L55 -8 120 37" fill="none" stroke-width="9"/><rect x="47" y="57" width="18" height="33" fill="#75523a"/></g>
+<g transform="translate(485 430)" stroke="#654a32" stroke-width="7" fill="none"><path d="M-65 15L0 -28 65 15M-75 16H75M-58 17V83M58 17V83M-68 83H68"/><path d="M-82 15Q0 -5 82 15" stroke="#9b5638" stroke-width="12"/></g>
+<g id="trees"></g></svg>
+<div class="cloud c1">☁</div><div class="cloud c2">☁</div><div class="labels" id="labels"></div>
+<section class="card" id="card" aria-live="polite"><div class="eyebrow" id="place">第一站 · 江南</div><h1 id="title">山行</h1><div class="author" id="author">杜牧 · 唐</div><p class="verse" id="verse">远上寒山石径斜，\n白云生处有人家。\n停车坐爱枫林晚，\n霜叶红于二月花。</p><div class="note" id="note">山路、白云与深秋枫林交织成一幅清朗画卷。诗人因喜爱枫林而停下脚步，让秋色有了胜过春花的热烈。</div></section>
+<div class="caption">一程山水 · 二十二首秋日诗篇</div></main>
+<footer><button class="nav" id="prev">上一站</button><div class="progress"><div id="count">1 / 22</div><div class="bar"><span id="fill"></span></div></div><button class="nav primary" id="next">下一站</button><button class="nav" id="exit">退出故事</button></footer>
+<div class="modal" id="modal"><div class="box"><h2 id="modalTitle">暂别秋日行旅</h2><p id="modalText">要从第一站重新出发吗？</p><button class="nav primary" id="restart">重新开始</button> <button class="nav" id="close">继续赏秋</button></div></div>
+</div>
+<script>
+"use strict";
+const poems=[
+["江南","山行","杜牧","唐","远上寒山石径斜，\n白云生处有人家。\n停车坐爱枫林晚，\n霜叶红于二月花。","山路、白云与深秋枫林交织成一幅清朗画卷。诗人因喜爱枫林而停下脚步，让秋色有了胜过春花的热烈。"],
+["洞庭湖","望洞庭","刘禹锡","唐","湖光秋月两相和，\n潭面无风镜未磨。\n遥望洞庭山水翠，\n白银盘里一青螺。","秋月映照湖面，君山宛如白银盘中的青螺。诗人以清新比喻写出洞庭秋夜的宁静与秀美。"],
+["山居","山居秋暝","王维","唐","空山新雨后，天气晚来秋。\n明月松间照，清泉石上流。\n竹喧归浣女，莲动下渔舟。\n随意春芳歇，王孙自可留。","雨后空山、松间明月与石上清泉构成幽静秋景，写出诗人愿留山中的闲适心境。"],
+["长安","秋词（其一）","刘禹锡","唐","自古逢秋悲寂寥，\n我言秋日胜春朝。\n晴空一鹤排云上，\n便引诗情到碧霄。","诗人一反悲秋传统，以凌云白鹤表现秋日的开阔与昂扬。"],
+["枫桥","枫桥夜泊","张继","唐","月落乌啼霜满天，\n江枫渔火对愁眠。\n姑苏城外寒山寺，\n夜半钟声到客船。","月落、乌啼、渔火与钟声层层铺展，营造清冷深沉的秋夜意境。"],
+["宫苑","秋夕","杜牧","唐","银烛秋光冷画屏，\n轻罗小扇扑流萤。\n天阶夜色凉如水，\n卧看牵牛织女星。","秋夜宫苑清凉寂静，扑萤与仰望星河的动作，含蓄写出人物的闲寂。"],
+["洛阳","秋思","张籍","唐","洛阳城里见秋风，\n欲作家书意万重。\n复恐匆匆说不尽，\n行人临发又开封。","秋风触动思乡之情，寄信前反复拆看，把牵挂写得真切动人。"],
+["南山","饮酒（其五）","陶渊明","东晋","结庐在人境，而无车马喧。\n问君何能尔？心远地自偏。\n采菊东篱下，悠然见南山。\n山气日夕佳，飞鸟相与还。","东篱采菊、悠然见山，呈现远离尘俗、顺应自然的闲适恬淡。"],
+["钱塘","钱塘湖春行","白居易","唐","孤山寺北贾亭西，\n水面初平云脚低。\n几处早莺争暖树，\n谁家新燕啄春泥。","这首诗写早春而非秋景。行旅途中也收录它，让四时景物彼此映照。"],
+["赤壁","赤壁","杜牧","唐","折戟沉沙铁未销，\n自将磨洗认前朝。\n东风不与周郎便，\n铜雀春深锁二乔。","诗人由江中遗物联想到历史兴亡，以假设推论表达对机遇与历史的思考。"],
+["夔州","登高","杜甫","唐","风急天高猿啸哀，\n渚清沙白鸟飞回。\n无边落木萧萧下，\n不尽长江滚滚来。","高天、急风、落木与长江构成雄浑苍凉的秋景，寄寓深沉的人生感慨。"],
+["浔阳","琵琶行（节选）","白居易","唐","浔阳江头夜送客，\n枫叶荻花秋瑟瑟。\n主人下马客在船，\n举酒欲饮无管弦。","枫叶与荻花在秋风中摇曳，江边送别的冷清氛围为后文作铺垫。"],
+["山寺","夜书所见","叶绍翁","南宋","萧萧梧叶送寒声，\n江上秋风动客情。\n知有儿童挑促织，\n夜深篱落一灯明。","梧叶、秋风与远处灯火引出客居思乡之情，儿童捉蟋蟀的画面又添温暖。"],
+["孤山","秋日湖上","薛莹","唐","落日五湖游，\n烟波处处愁。\n浮沉千古事，\n谁与问东流。","落日烟波中，诗人由眼前湖景想到千古兴替，流露苍茫的历史感。"],
+["边塞","使至塞上","王维","唐","大漠孤烟直，\n长河落日圆。","以简练笔墨勾勒大漠、孤烟、长河与落日，画面开阔雄浑。"],
+["古道","天净沙·秋思","马致远","元","枯藤老树昏鸦，\n小桥流水人家，\n古道西风瘦马。\n夕阳西下，断肠人在天涯。","多个意象并置成苍凉秋郊图，最后点出游子身份，乡愁顿时凝聚。"],
+["庭院","秋词（其二）","刘禹锡","唐","山明水净夜来霜，\n数树深红出浅黄。\n试上高楼清入骨，\n岂如春色嗾人狂。","深红与浅黄点染初霜后的树木，诗人偏爱清峻秋色。"],
+["巫峡","秋兴八首（其一）","杜甫","唐","玉露凋伤枫树林，\n巫山巫峡气萧森。\n江间波浪兼天涌，\n塞上风云接地阴。","枫林凋落、峡江波涌、风云阴沉，烘托深秋萧瑟与沉郁。"],
+["田园","村行","王禹偁","北宋","马穿山径菊初黄，\n信马悠悠野兴长。\n万壑有声含晚籁，\n数峰无语立斜阳。","骑马漫行，黄菊初开，山谷回响晚风声，峰峦静立斜阳中。"],
+["寒山","山中","王维","唐","荆溪白石出，\n天寒红叶稀。\n山路元无雨，\n空翠湿人衣。","溪水浅处露出白石，寒天红叶渐稀，山间浓翠仿佛带着湿润水气。"],
+["汴河","秋日","程颢","北宋","闲来无事不从容，\n睡觉东窗日已红。\n万物静观皆自得，\n四时佳兴与人同。","诗人从日常闲适中体会万物自得，表达从容观照自然、感受四时之美的心境。"],
+["归途","山中","王勃","唐","长江悲已滞，\n万里念将归。\n况属高风晚，\n山山黄叶飞。","高风晚秋，群山黄叶纷飞，诗人由眼前景物引出滞留异乡、思归心切的情绪。"]
+];
+const pos=[[12,22],[28,17],[46,20],[66,17],[84,24],[91,48],[77,67],[59,78],[39,74],[20,66],[9,48],[31,48],[47,43],[67,43],[87,78],[15,84],[35,30],[55,60],[73,31],[95,65],[49,87],[7,76]];
+const labels=document.getElementById("labels"),card=document.getElementById("card"),btns=[];let index=0,quiet=false,timer;
+poems.forEach((p,i)=>{let b=document.createElement("button");b.className="place";b.type="button";b.textContent=p[0];b.style.left=pos[i][0]+"%";b.style.top=pos[i][1]+"%";b.setAttribute("aria-label","前往"+p[0]);b.onclick=()=>show(i);labels.appendChild(b);btns.push(b)});
+function show(n){index=(n+poems.length)%poems.length;card.classList.add("fade");setTimeout(()=>{let p=poems[index];document.getElementById("place").textContent=`第${index+1}站 · ${p[0]}`;document.getElementById("title").textContent=p[1];document.getElementById("author").textContent=p[2]+" · "+p[3];document.getElementById("verse").textContent=p[4];document.getElementById("note").textContent=p[5];document.getElementById("count").textContent=`${index+1} / ${poems.length}`;document.getElementById("fill").style.width=((index+1)/poems.length*100)+"%";btns.forEach((b,i)=>b.classList.toggle("active",i===index));card.classList.remove("fade")},170)}
+document.getElementById("prev").onclick=()=>show(index-1);document.getElementById("next").onclick=()=>show(index+1);
+const modal=document.getElementById("modal");document.getElementById("exit").onclick=()=>{document.getElementById("modalTitle").textContent="暂别秋日行旅";document.getElementById("modalText").textContent=`你已来到第${index+1}站「${poems[index][0]}」。要从第一站重新出发吗？`;modal.classList.add("show")};
+document.getElementById("restart").onclick=()=>{modal.classList.remove("show");show(0)};document.getElementById("close").onclick=()=>modal.classList.remove("show");modal.onclick=e=>{if(e.target===modal)modal.classList.remove("show")};
+document.getElementById("help").onclick=()=>{document.getElementById("modalTitle").textContent="赏秋小笺";document.getElementById("modalText").textContent="点击地图上的竖排地点，或使用底部上一站、下一站游览二十二站。每一站都会呈现一首古诗与简短赏析。";modal.classList.add("show")};
+function leaf(){let el=document.createElement("span");el.className="leaf";el.textContent=["🍁","🍂","❧"][Math.floor(Math.random()*3)];el.style.left=Math.random()*100+"%";el.style.setProperty("--sway",Math.random()*150-75+"px");el.style.animationDuration=7+Math.random()*7+"s";el.style.fontSize=13+Math.random()*13+"px";document.getElementById("scene").appendChild(el);setTimeout(()=>el.remove(),15000)}
+function leaves(){if(timer)clearInterval(timer);timer=setInterval(()=>{if(!quiet)leaf()},1100)}
+document.getElementById("leafBtn").onclick=e=>{quiet=!quiet;e.currentTarget.textContent=quiet?"静心模式已开":"静心赏秋";document.querySelectorAll(".leaf").forEach(x=>x.remove())};
+const tg=document.getElementById("trees"),ns="http://www.w3.org/2000/svg";
+[[95,520,1],[180,470,.8],[310,520,.9],[390,585,.7],[850,540,1],[1010,500,.85],[1110,590,.7],[690,620,.65],[540,650,.55]].forEach(([x,y,s],i)=>{let g=document.createElementNS(ns,"g");g.setAttribute("transform",`translate(${x} ${y}) scale(${s})`);let trunk=document.createElementNS(ns,"path");trunk.setAttribute("d","M0 0Q-5 -45 2 -90");trunk.setAttribute("stroke","#68513a");trunk.setAttribute("stroke-width","9");trunk.setAttribute("fill","none");g.appendChild(trunk);for(let j=0;j<9;j++){let c=document.createElementNS(ns,"circle");c.setAttribute("cx",(j%3-1)*25);c.setAttribute("cy",-65-Math.floor(j/3)*22);c.setAttribute("r",25+(j%2)*7);c.setAttribute("fill",["#a94f35","#c27b3d","#d2a64d","#8d7046"][(i+j)%4]);c.setAttribute("opacity",".88");g.appendChild(c)}tg.appendChild(g)});
+show(0);leaves();
+</script>
+</body>
+</html>
